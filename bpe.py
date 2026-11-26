@@ -32,3 +32,19 @@ def train(text: str, vocab_size: int) -> dict[tuple[int, int], int]:
         ids = merge(ids, pair, new_id)
         merges[pair]=new_id
     return merges
+
+def encode(text: str, merges: dict[tuple[int, int], int]) -> list[int]:
+    """Turn text into a list of token ids using the learned merges."""
+    ids = list(text.encode("utf-8"))
+    for pair, new_id in merges.items():
+        ids = merge(ids, pair, new_id)
+    return ids
+
+def decode(ids: list[int], merges: dict[tuple[int, int], int]) -> str:
+    """Turn a list of token ids back into text."""
+    vocab = {i: bytes([i]) for i in range(256)}
+    for (p0, p1), new_id in merges.items():
+        vocab[new_id] = vocab[p0] + vocab[p1]
+    raw = b"".join(vocab[i] for i in ids)
+    text = raw.decode("utf-8", errors="replace")
+    return text

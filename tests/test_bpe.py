@@ -1,4 +1,4 @@
-from bpe import get_stats, merge, train
+from bpe import get_stats, merge, train, encode, decode
 
 
 def test_get_stats():
@@ -19,3 +19,18 @@ def test_train_example():
         (256, 97): 257,
         (257, 98): 258,
     }
+
+def test_encode_example():
+    merges = train("aaabdaaabac", 259)
+    assert encode("aaabc", merges) == [258, 99]
+
+
+def test_decode_example():
+    merges = train("aaabdaaabac", 259)
+    assert decode([258, 99], merges) == "aaabc"
+
+
+def test_roundtrip_accents_and_emoji():
+    text = "ciao è già 🙂"
+    merges = train("ciao è già, ciao a tutti ciao ciao", 300)
+    assert decode(encode(text, merges), merges) == text
